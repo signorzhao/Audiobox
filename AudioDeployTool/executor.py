@@ -17,6 +17,7 @@ from rich.progress import (
     TimeElapsedColumn,
 )
 
+from detector import InstallDetector
 from install_command import build_command, requires_installer_file
 from logger import ErrorLogger
 from menu import MenuItem
@@ -24,6 +25,22 @@ from menu import MenuItem
 
 # Windows MSI/installer 返回码 3010 表示成功但需要重启
 _SUCCESS_CODES = {0, 3010}
+
+
+def _parse_success_codes(pkg_config: dict[str, Any]) -> set[int]:
+    raw = str(pkg_config.get("success_codes", "")).strip()
+    if not raw:
+        return set(_SUCCESS_CODES)
+
+    codes = set(_SUCCESS_CODES)
+    for part in raw.replace(";", ",").replace(" ", ",").split(","):
+        if not part:
+            continue
+        try:
+            codes.add(int(part))
+        except ValueError:
+            continue
+    return codes
 
 
 @dataclass
@@ -49,11 +66,15 @@ class Executor:
         logger: ErrorLogger,
         console: Console | None = None,
         base_dir: Path | None = None,
+        dry_run: bool = False,
+        detector: InstallDetector | None = None,
     ):
         self.i18n = i18n
         self.logger = logger
         self.console = console or Console()
         self.base_dir = base_dir or Path.cwd()
+        self.dry_run = dry_run
+        self.detector = detector
 
     def run(
         self,
@@ -107,6 +128,14 @@ class Executor:
         cmd = build_command(item.installer_path, item.pkg_config, self.base_dir)
         help_text = item.pkg_config.get("help_text", "")
 
+        if self.dry_run:
+            return InstallResult(
+                name=item.display_name,
+                success=True,
+                return_code=0,
+                help_text=self.i18n.get("dry_run_result", "Dry run: command not executed."),
+            )
+
         if requires_installer_file(item.pkg_config) and not item.installer_path.exists():
             self.logger.log_failure(
                 app_name=item.display_name,
@@ -144,8 +173,19 @@ class Executor:
                 help_text=help_text,
             )
 
-        success = proc.returncode in _SUCCESS_CODES
+        success = proc.returncode in _parse_success_codes(item.pkg_config)
         if not success:
+            if self.detector is not None and self.detector.is_installed(item.pkg_config):
+                return InstallResult(
+                    name=item.display_name,
+                    success=True,
+                    return_code=proc.returncode,
+                    help_text=self.i18n.get(
+                        "install_verified_after_nonzero",
+                        "Installer returned {code}, but post-install detection passed.",
+                    ).format(code=proc.returncode),
+                )
+
             self.logger.log_failure(
                 app_name=item.display_name,
                 cmd=cmd,

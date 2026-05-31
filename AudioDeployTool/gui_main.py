@@ -13,6 +13,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QHBoxLayout,
@@ -195,12 +196,16 @@ class InstallWorker(QThread):
         i18n: dict[str, str],
         logs_dir: Path,
         base_dir: Path,
+        detector: InstallDetector,
+        dry_run: bool = False,
     ):
         super().__init__()
         self._items = items
         self._i18n = i18n
         self._logs_dir = logs_dir
         self._base_dir = base_dir
+        self._detector = detector
+        self._dry_run = dry_run
 
     def run(self) -> None:
         from rich.console import Console
@@ -213,6 +218,8 @@ class InstallWorker(QThread):
                 logger,
                 console=console,
                 base_dir=self._base_dir,
+                dry_run=self._dry_run,
+                detector=self._detector,
             )
 
             def on_begin(i: int, total: int, item: MenuItem) -> None:
@@ -242,12 +249,16 @@ class MainWindow(QMainWindow):
         i18n: dict[str, str],
         logs_dir: Path,
         base_dir: Path,
+        detector: InstallDetector,
+        dry_run: bool = False,
     ):
         super().__init__()
         self._i18n = i18n
         self._logs_dir = logs_dir
         self._base_dir = base_dir
+        self._detector = detector
         self._worker: InstallWorker | None = None
+        self._dry_run_enabled = dry_run
 
         self.setWindowTitle(i18n.get("gui_window_title", i18n["title"]))
         self.resize(960, 640)
@@ -276,6 +287,16 @@ class MainWindow(QMainWindow):
         self._btn_install = QPushButton(i18n.get("gui_install", "开始安装"))
         btn_row.addWidget(self._btn_select_all)
         btn_row.addWidget(self._btn_clear)
+        if self._dry_run_enabled:
+            self._dry_run = QCheckBox(i18n.get("gui_dry_run", "模拟安装"))
+            self._dry_run.setToolTip(
+                i18n.get("gui_dry_run_tip", "不执行安装包和后置命令，只测试流程。")
+            )
+            self._dry_run.setChecked(True)
+            self._dry_run.setEnabled(False)
+            btn_row.addWidget(self._dry_run)
+        else:
+            self._dry_run = None
         btn_row.addStretch()
         btn_row.addWidget(self._btn_install)
         layout.addLayout(btn_row)
@@ -365,6 +386,8 @@ class MainWindow(QMainWindow):
         self._btn_install.setEnabled(False)
         self._btn_select_all.setEnabled(False)
         self._btn_clear.setEnabled(False)
+        if self._dry_run is not None:
+            self._dry_run.setEnabled(False)
         self._tree.setEnabled(False)
         n = len(selected)
         self._progress.setVisible(True)
@@ -373,7 +396,12 @@ class MainWindow(QMainWindow):
         self._status.setText(self._i18n.get("gui_install_running", "正在安装…"))
 
         self._worker = InstallWorker(
-            selected, self._i18n, self._logs_dir, self._base_dir
+            selected,
+            self._i18n,
+            self._logs_dir,
+            self._base_dir,
+            self._detector,
+            dry_run=self._dry_run_enabled,
         )
         self._worker.item_started.connect(self._on_install_item_started)
         self._worker.item_finished.connect(self._on_install_item_finished)
@@ -427,10 +455,17 @@ class MainWindow(QMainWindow):
         self._btn_install.setEnabled(True)
         self._btn_select_all.setEnabled(True)
         self._btn_clear.setEnabled(True)
+        if self._dry_run is not None:
+            self._dry_run.setEnabled(False)
         self._tree.setEnabled(True)
 
 
-def run_gui(lang: str | None = None, *, skip_uac: bool = False) -> int:
+def run_gui(
+    lang: str | None = None,
+    *,
+    skip_uac: bool = False,
+    dry_run: bool = False,
+) -> int:
     """启动 Qt 事件循环；返回进程退出码。"""
     if sys.platform == "win32":
         import ctypes
@@ -453,7 +488,7 @@ def run_gui(lang: str | None = None, *, skip_uac: bool = False) -> int:
         from qfluentwidgets import setTheme, Theme
     setTheme(Theme.AUTO)
 
-    if not skip_uac:
+    if not skip_uac and not dry_run:
         if sys.platform == "win32" and not is_admin():
             QMessageBox.information(
                 None,
@@ -476,7 +511,7 @@ def run_gui(lang: str | None = None, *, skip_uac: bool = False) -> int:
         QMessageBox.information(None, i18n["title"], i18n["no_installers_found"])
         return 0
 
-    win = MainWindow(items, i18n, loader.logs_dir, base_dir)
+    win = MainWindow(items, i18n, loader.logs_dir, base_dir, detector, dry_run=dry_run)
     win.show()
     return int(app.exec())
 

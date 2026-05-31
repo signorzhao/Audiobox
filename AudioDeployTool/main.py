@@ -48,6 +48,11 @@ def _parse_args() -> argparse.Namespace:
         help="Skip UAC elevation prompt (Windows only). Useful for dry-run / debugging.",
     )
     parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Simulate installation without executing installers or post-install commands.",
+    )
+    parser.add_argument(
         "--gui",
         action="store_true",
         help="Launch PySide6 graphical interface (Windows/macOS).",
@@ -68,7 +73,7 @@ def main() -> int:
     if use_gui:
         from gui_main import run_gui
 
-        return run_gui(lang=args.lang, skip_uac=args.no_uac)
+        return run_gui(lang=args.lang, skip_uac=args.no_uac, dry_run=args.dry_run)
 
     console = Console()
 
@@ -83,7 +88,7 @@ def main() -> int:
         lang = DEFAULT_LANG
         i18n = loader.load_locale(lang)
 
-    if not args.no_uac:
+    if not args.no_uac and not args.dry_run:
         ensure_admin(notice=i18n["uac_request"])
 
     try:
@@ -115,6 +120,8 @@ def main() -> int:
             logger=error_logger,
             console=console,
             base_dir=base_dir,
+            dry_run=args.dry_run,
+            detector=detector,
         )
         results = executor.run(selected)
     finally:

@@ -71,6 +71,9 @@ Turn the tedious "install one by one" routine into "tick and go".
 - **同一个软件之前装过，列表里却没有标「已安装」？**
   说明检测路径与你电脑上的实际安装位置不一致，不影响使用，重复勾选安装也不会损坏现有版本，只会被静默覆盖。
 
+- **开发测试时不想真的安装软件？**
+  命令行使用 `python main.py --cli --dry-run` 或 `python main.py --gui --dry-run`。模拟模式会跳过管理员提权，普通 GUI 启动不会显示这个入口。
+
 ### 自定义安装命令（`install_cmd`，高级）
 
 部分安装包会捆绑弹出其他安装程序。可在 `packages.csv` 的 `install_cmd` 列填写**整行 shell 命令**（例如调用 Python 脚本做静默安装并结束干扰进程），此时不再使用 `win32_args`，也**不要求** `Installers/` 里一定有对应 `filename` 文件（仅配置行即可出现在列表中）。
@@ -78,6 +81,20 @@ Turn the tedious "install one by one" routine into "tick and go".
 - 占位符：`{base}` = 程序根目录；`{installer}` = 若存在则为本包在 `Installers/` 下的路径，否则为按类型推断的占位路径。
 - 未填写 `install_cmd` 的包行为与过去完全一致：`"安装包路径" + win32_args`。
 - 示例：`python "{base}\scripts\my_install.py" "{installer}"`
+
+### 安装结果判断（高级）
+
+默认成功返回码是 `0` 和 `3010`。如果某个安装包固定返回其他成功码，可在 `packages.csv` 的 `success_codes` 列填写，例如 `1641` 或 `1641,2359302`。
+
+安装检测按这个顺序自动执行：
+
+1. `check_absolute_path`：命中指定文件/目录。
+2. `check_vst_file` + `vst_format`：在 `config.yaml` 的 VST 路径池里命中插件文件。
+3. Windows 已安装程序注册表：用 `name` 自动匹配 DisplayName。
+
+所以软件类通常不必手填检测路径；插件类仍建议维护 `check_vst_file`，因为很多插件不会稳定出现在 Windows 已安装程序列表里。
+
+如果返回码不是成功码，但安装后检测通过，程序会按“完成”处理，并在报告中提示返回码异常但检测已通过。
 
 ---
 
@@ -143,3 +160,20 @@ A plain double-click may do nothing or fail to start (especially on domain-joine
 
 - **I installed this app before but it isn't tagged `[Installed]`?**
   The detection path doesn't match your actual install location. It's harmless — ticking it again will only silently re-install over the existing version.
+
+- **How can I test without installing real software?**
+  From the command line, use `python main.py --cli --dry-run` or `python main.py --gui --dry-run`. Dry run mode skips privilege elevation, and the normal GUI launch does not show this entry point.
+
+### Installation result handling (advanced)
+
+The default success return codes are `0` and `3010`. If an installer has another known success code, add it to the `success_codes` column in `packages.csv`, for example `1641` or `1641,2359302`.
+
+Post-install detection runs in this order:
+
+1. `check_absolute_path`: match a target file or directory.
+2. `check_vst_file` + `vst_format`: match a plug-in file under the VST path pools in `config.yaml`.
+3. Windows uninstall registry: automatically match the package `name` against installed-program DisplayName values.
+
+Most software entries do not need a manual detection path anymore. Plug-in entries should still keep `check_vst_file` where possible, because many plug-ins do not reliably appear in the Windows installed-program list.
+
+If the return code is not successful but post-install detection passes, the app treats it as Success and notes that detection passed despite the installer return code.

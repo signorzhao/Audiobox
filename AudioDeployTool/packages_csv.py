@@ -65,9 +65,11 @@ def load_packages_csv(csv_path: Path) -> dict[str, dict[str, Any]] | None:
                 "darwin_args",
                 "install_cmd",
                 "check_absolute_path",
+                "check_registry_name",
                 "check_vst_file",
                 "vst_format",
                 "post_install_cmd",
+                "success_codes",
                 "help_text",
             ):
                 val = row.get(key, "").strip()
