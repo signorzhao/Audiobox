@@ -10,13 +10,14 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QDialog,
     QDialogButtonBox,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QLineEdit,
     QMainWindow,
@@ -56,6 +57,90 @@ def _tree_hierarchy_fonts(tree: QTreeWidget) -> tuple[QFont, QFont]:
     return cat, sub
 
 
+def _status_color(_tree: QTreeWidget, kind: str) -> QColor:
+    app = QApplication.instance()
+    hints = app.styleHints() if app is not None else None
+    dark = (
+        hints is not None and hints.colorScheme() == Qt.ColorScheme.Dark
+    )
+    if kind == "installed":
+        return QColor(129, 199, 132) if dark else QColor(46, 125, 50)
+    return QColor(255, 183, 77) if dark else QColor(237, 108, 2)
+
+
+def _leaf_status_display(
+    it: MenuItem, i18n: dict[str, str], tree: QTreeWidget
+) -> tuple[str, QColor | None]:
+    parts: list[str] = []
+    if it.installed:
+        parts.append(i18n.get("gui_tag_installed", "已安装"))
+    if not it.configured:
+        parts.append(i18n.get("gui_tag_unconfigured", "未配置"))
+    if not parts:
+        return "", None
+    text = " · ".join(parts)
+    if not it.configured:
+        return text, _status_color(tree, "unconfigured")
+    return text, _status_color(tree, "installed")
+
+
+def _apply_leaf_status(
+    leaf: QTreeWidgetItem,
+    it: MenuItem,
+    i18n: dict[str, str],
+    tree: QTreeWidget,
+) -> None:
+    leaf.setText(0, it.display_name)
+    status, color = _leaf_status_display(it, i18n, tree)
+    leaf.setText(1, status)
+    leaf.setTextAlignment(
+        1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+    )
+    if color is not None:
+        leaf.setForeground(1, color)
+    else:
+        leaf.setForeground(1, tree.palette().color(tree.foregroundRole()))
+    tips: list[str] = []
+    if it.installed:
+        tips.append(i18n.get("gui_installed_tooltip", ""))
+    if not it.configured:
+        tips.append(i18n.get("gui_tag_unconfigured", "未配置"))
+    if tips:
+        leaf.setToolTip(1, "\n".join(t for t in tips if t))
+
+
+def _find_leaf_by_path(tree: QTreeWidget, path: str) -> QTreeWidgetItem | None:
+    def walk(item: QTreeWidgetItem) -> QTreeWidgetItem | None:
+        p = item.data(0, Qt.ItemDataRole.UserRole)
+        if p == path:
+            return item
+        for i in range(item.childCount()):
+            found = walk(item.child(i))
+            if found is not None:
+                return found
+        return None
+
+    for i in range(tree.topLevelItemCount()):
+        found = walk(tree.topLevelItem(i))
+        if found is not None:
+            return found
+    return None
+
+
+def _refresh_tree_installed_state(
+    tree: QTreeWidget,
+    by_path: dict[str, MenuItem],
+    detector: InstallDetector,
+    i18n: dict[str, str],
+) -> None:
+    for path, item in by_path.items():
+        if item.configured:
+            item.installed = detector.is_installed(item.pkg_config)
+        leaf = _find_leaf_by_path(tree, path)
+        if leaf is not None:
+            _apply_leaf_status(leaf, item, i18n, tree)
+
+
 def _detect_default_lang() -> str:
     try:
         sys_lang, _ = locale.getlocale()
@@ -83,10 +168,20 @@ def _format_report_plain(results: list[InstallResult], i18n: dict[str, str]) -> 
 def _build_tree_widget(items: list[MenuItem], i18n: dict[str, str]) -> tuple[QTreeWidget, dict[str, MenuItem]]:
     """按 category → menu_subfolder 建树；仅叶子可勾选。返回 tree 与 path→MenuItem。"""
     tree = QTreeWidget()
-    tree.setHeaderLabels([i18n.get("gui_tree_column", "组件")])
+    tree.setColumnCount(2)
+    tree.setHeaderLabels(
+        [
+            i18n.get("gui_tree_column", "组件"),
+            i18n.get("gui_tree_status_column", "状态"),
+        ]
+    )
     tree.setAlternatingRowColors(False)
     tree.setUniformRowHeights(False)
     tree.setIndentation(24)
+    header = tree.header()
+    header.setStretchLastSection(False)
+    header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+    header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
 
     font_category, font_subfolder = _tree_hierarchy_fonts(tree)
 
@@ -97,7 +192,7 @@ def _build_tree_widget(items: list[MenuItem], i18n: dict[str, str]) -> tuple[QTr
         grouped[it.category or i18n["category_unknown"]].append(it)
 
     for category in sorted(grouped.keys()):
-        cat_item = QTreeWidgetItem(tree, [category])
+        cat_item = QTreeWidgetItem(tree, [category, ""])
         cat_item.setFlags(cat_item.flags() & ~Qt.ItemFlag.ItemIsUserCheckable)
         cat_item.setFont(0, font_category)
         cat_item.setExpanded(True)
@@ -118,7 +213,10 @@ def _build_tree_widget(items: list[MenuItem], i18n: dict[str, str]) -> tuple[QTr
                 key=lambda x: x.display_name.lower(),
             )
             if sk:
-                sub_item = QTreeWidgetItem(cat_item, [i18n["gui_subfolder_label"].format(name=sk)])
+                sub_item = QTreeWidgetItem(
+                    cat_item,
+                    [i18n["gui_subfolder_label"].format(name=sk), ""],
+                )
                 sub_item.setFlags(sub_item.flags() & ~Qt.ItemFlag.ItemIsUserCheckable)
                 sub_item.setFont(0, font_subfolder)
                 sub_item.setExpanded(True)
@@ -127,14 +225,7 @@ def _build_tree_widget(items: list[MenuItem], i18n: dict[str, str]) -> tuple[QTr
                 parent_for_leaves = cat_item
 
             for it in group_items:
-                tags: list[str] = []
-                if it.installed:
-                    tags.append(i18n["tag_installed"])
-                if not it.configured:
-                    tags.append(i18n["tag_unconfigured"])
-                tag_str = (" " + " ".join(tags)) if tags else ""
-                label = f"{it.display_name}{tag_str}"
-                leaf = QTreeWidgetItem(parent_for_leaves, [label])
+                leaf = QTreeWidgetItem(parent_for_leaves, ["", ""])
                 leaf.setFlags(
                     leaf.flags()
                     | Qt.ItemFlag.ItemIsUserCheckable
@@ -142,13 +233,28 @@ def _build_tree_widget(items: list[MenuItem], i18n: dict[str, str]) -> tuple[QTr
                 )
                 leaf.setCheckState(0, Qt.CheckState.Unchecked)
                 leaf.setData(0, Qt.ItemDataRole.UserRole, str(it.installer_path))
+                _apply_leaf_status(leaf, it, i18n, tree)
                 sub_for_search = str(it.pkg_config.get("menu_subfolder", "")).strip()
+                status_bits = []
+                if it.installed:
+                    status_bits.append(i18n.get("gui_tag_installed", ""))
+                if not it.configured:
+                    status_bits.append(i18n.get("gui_tag_unconfigured", ""))
                 haystack = " ".join(
-                    s for s in (it.filename, it.display_name, it.category, sub_for_search) if s
+                    s
+                    for s in (
+                        it.filename,
+                        it.display_name,
+                        it.category,
+                        sub_for_search,
+                        *status_bits,
+                    )
+                    if s
                 ).lower()
                 leaf.setData(0, Qt.ItemDataRole.UserRole + 1, haystack)
 
     tree.resizeColumnToContents(0)
+    tree.resizeColumnToContents(1)
     return tree, by_path
 
 
@@ -426,6 +532,10 @@ class MainWindow(QMainWindow):
     def _on_install_finished(self, payload: object) -> None:
         results, log_path = payload  # type: ignore[misc]
         self._reset_install_ui()
+        if not self._dry_run_enabled and any(r.success for r in results):
+            _refresh_tree_installed_state(
+                self._tree, self._by_path, self._detector, self._i18n
+            )
         text = _format_report_plain(results, self._i18n)
         if log_path and any(not r.success for r in results):
             text += "\n\n" + self._i18n["msg_log_written"].format(path=log_path)
