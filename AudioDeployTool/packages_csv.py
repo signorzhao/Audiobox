@@ -61,6 +61,10 @@ def load_packages_csv(csv_path: Path) -> dict[str, dict[str, Any]] | None:
                 pkg["is_priority"] = True
 
             for key in (
+                "id",
+                "version",
+                "vendor",
+                "sha256",
                 "win32_args",
                 "darwin_args",
                 "install_cmd",

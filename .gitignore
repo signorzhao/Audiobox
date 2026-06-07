@@ -11,6 +11,11 @@ venv/
 
 # Runtime generated
 AudioDeployTool/logs/*.log
+AudioDeployTool/CatalogBackups/
+AudioDeployTool/CatalogValidationReports/
+AudioDeployTool/catalog-stage-*/
+CatalogManager/Incoming/*
+!CatalogManager/Incoming/.gitkeep
 
 # Installer binaries (user-provided, not tracked)
 AudioDeployTool/Installers/**/*.exe
