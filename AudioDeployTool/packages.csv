@@ -1,67 +1,70 @@
-﻿filename,name,category,menu_subfolder,is_priority,win32_args,darwin_args,install_cmd,check_absolute_path,check_vst_file,vst_format,post_install_cmd,success_codes,help_text
-iLok License Support Win64.exe,iLok License Support,SOFTWARE,,TRUE,/S,,C:\Program Files (x86)\iLok License Manager\iLok License Manager.exe,,,net start LDSvc,,,如安装失败请手动重启或卸载旧版 iLok Manager
-reaper769_x64-install.exe,REAPER v7.69,DAW,,FALSE,/S,,C:\Program Files\REAPER\reaper.exe,,,,,,请确保后台没有正在运行的 REAPER 进程
-SoundtoysV55Bundle_5.5.4.18982_64.exe,Soundtoys V5 Bundle,PLUGIN,,FALSE,/VERYSILENT /SUPPRESSMSGBOXES /NORESTART,,C:\Program Files\vstplgin,,Decapitator.vst3,vst3_x64,,,VST3未找到时请检查是否安装到自定义路径
-fabfilter_C2 0.21.exe,FabFilter Pro-C 2,PLUGIN,fabfilter,FALSE,/VERYSILENT /SUPPRESSMSGBOXES /NORESTART,,C:\Program Files\vstplgin,,fabfilterc2.vst3,vst3_x64,,,VST3未找到时请检查是否安装到自定义路径
-fabfilter_L2.exe,fabfilter_L2,PLUGIN,fabfilter,FALSE,/VERYSILENT /SUPPRESSMSGBOXES /NORESTART,,C:\Program Files\vstplgin,,fabfilterl2.vst3,vst3_x64,,,VST3未找到时请检查是否安装到自定义路径
-fabfilter_Q3.exe,fabfilter_Q3,PLUGIN,fabfilter,FALSE,/VERYSILENT /SUPPRESSMSGBOXES /NORESTART,,C:\Program Files\vstplgin,,fabfilterq3.vst3,vst3_x64,,,VST3未找到时请检查是否安装到自定义路径
-FakeStressPlugin_01.bat,Stress dummy 01,PLUGIN,stress_pair_01,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_02.bat,Stress dummy 02,PLUGIN,stress_pair_01,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_03.bat,Stress dummy 03,PLUGIN,stress_pair_02,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_04.bat,Stress dummy 04,PLUGIN,stress_pair_02,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_05.bat,Stress dummy 05,PLUGIN,stress_pair_03,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_06.bat,Stress dummy 06,PLUGIN,stress_pair_03,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_07.bat,Stress dummy 07,PLUGIN,stress_pair_04,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_08.bat,Stress dummy 08,PLUGIN,stress_pair_04,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_09.bat,Stress dummy 09,PLUGIN,stress_pair_05,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_10.bat,Stress dummy 10,PLUGIN,stress_pair_05,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_11.bat,Stress dummy 11,PLUGIN,stress_pair_06,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_12.bat,Stress dummy 12,PLUGIN,stress_pair_06,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_13.bat,Stress dummy 13,PLUGIN,stress_pair_07,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_14.bat,Stress dummy 14,PLUGIN,stress_pair_07,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_15.bat,Stress dummy 15,PLUGIN,stress_pair_08,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_16.bat,Stress dummy 16,PLUGIN,stress_pair_08,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_17.bat,Stress dummy 17,PLUGIN,stress_pair_09,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_18.bat,Stress dummy 18,PLUGIN,stress_pair_09,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_19.bat,Stress dummy 19,PLUGIN,stress_pair_10,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_20.bat,Stress dummy 20,PLUGIN,stress_pair_10,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_21.bat,Stress dummy 21,PLUGIN,stress_pair_11,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_22.bat,Stress dummy 22,PLUGIN,stress_pair_11,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_23.bat,Stress dummy 23,PLUGIN,stress_pair_12,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_24.bat,Stress dummy 24,PLUGIN,stress_pair_12,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_25.bat,Stress dummy 25,PLUGIN,stress_pair_13,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_26.bat,Stress dummy 26,PLUGIN,stress_pair_13,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_27.bat,Stress dummy 27,PLUGIN,stress_pair_14,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_28.bat,Stress dummy 28,PLUGIN,stress_pair_14,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_29.bat,Stress dummy 29,PLUGIN,stress_pair_15,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_30.bat,Stress dummy 30,PLUGIN,stress_pair_15,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_31.bat,Stress dummy 31,PLUGIN,stress_pair_16,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_32.bat,Stress dummy 32,PLUGIN,stress_pair_16,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_33.bat,Stress dummy 33,PLUGIN,stress_pair_17,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_34.bat,Stress dummy 34,PLUGIN,stress_pair_17,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_35.bat,Stress dummy 35,PLUGIN,stress_pair_18,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_36.bat,Stress dummy 36,PLUGIN,stress_pair_18,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_37.bat,Stress dummy 37,PLUGIN,stress_pair_19,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_38.bat,Stress dummy 38,PLUGIN,stress_pair_19,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_39.bat,Stress dummy 39,PLUGIN,stress_pair_20,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_40.bat,Stress dummy 40,PLUGIN,stress_pair_20,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_41.bat,Stress dummy 41,PLUGIN,stress_pair_21,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_42.bat,Stress dummy 42,PLUGIN,stress_pair_21,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_43.bat,Stress dummy 43,PLUGIN,stress_pair_22,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_44.bat,Stress dummy 44,PLUGIN,stress_pair_22,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_45.bat,Stress dummy 45,PLUGIN,stress_pair_23,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_46.bat,Stress dummy 46,PLUGIN,stress_pair_23,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_47.bat,Stress dummy 47,PLUGIN,stress_pair_24,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_48.bat,Stress dummy 48,PLUGIN,stress_pair_24,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_49.bat,Stress dummy 49,PLUGIN,stress_pair_25,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_50.bat,Stress dummy 50,PLUGIN,stress_pair_25,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_51.bat,Stress dummy 51,PLUGIN,stress_pair_26,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_52.bat,Stress dummy 52,PLUGIN,stress_pair_26,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_53.bat,Stress dummy 53,PLUGIN,stress_pair_27,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_54.bat,Stress dummy 54,PLUGIN,stress_pair_27,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_55.bat,Stress dummy 55,PLUGIN,stress_pair_28,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_56.bat,Stress dummy 56,PLUGIN,stress_pair_28,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_57.bat,Stress dummy 57,PLUGIN,stress_pair_29,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_58.bat,Stress dummy 58,PLUGIN,stress_pair_29,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_59.bat,Stress dummy 59,PLUGIN,stress_pair_30,FALSE,,,,,,,,,仅用于菜单/UI压力测试
-FakeStressPlugin_60.bat,Stress dummy 60,PLUGIN,stress_pair_30,FALSE,,,,,,,,,仅用于菜单/UI压力测试
+﻿filename,name,category,menu_subfolder,is_priority,win32_args,darwin_args,install_cmd,check_absolute_path,check_vst_file,vst_format,post_install_cmd,success_codes,help_text,id,version,vendor,sha256
+iLok License Support Win64.exe,iLok License Support,SOFTWARE,,TRUE,/S,,C:\Program Files (x86)\iLok License Manager\iLok License Manager.exe,,,net start LDSvc,,,如安装失败请手动重启或卸载旧版 iLok Manager,,,,
+reaper769_x64-install.exe,REAPER v7.69,DAW,,FALSE,/S,,C:\Program Files\REAPER\reaper.exe,,,,,,请确保后台没有正在运行的 REAPER 进程,,,,
+SoundtoysV55Bundle_5.5.4.18982_64.exe,Soundtoys V5 Bundle,PLUGIN,,FALSE,/VERYSILENT /SUPPRESSMSGBOXES /NORESTART,,C:\Program Files\vstplgin,,Decapitator.vst3,vst3_x64,,,VST3未找到时请检查是否安装到自定义路径,,,,
+fabfilter_C2 0.21.exe,FabFilter Pro-C 2,PLUGIN,fabfilter,FALSE,/VERYSILENT /SUPPRESSMSGBOXES /NORESTART,,C:\Program Files\vstplgin,,fabfilterc2.vst3,vst3_x64,,,VST3未找到时请检查是否安装到自定义路径,,,,
+fabfilter_L2.exe,fabfilter_L2,PLUGIN,fabfilter,FALSE,/VERYSILENT /SUPPRESSMSGBOXES /NORESTART,,C:\Program Files\vstplgin,,fabfilterl2.vst3,vst3_x64,,,VST3未找到时请检查是否安装到自定义路径,,,,
+fabfilter_Q3.exe,fabfilter_Q3,PLUGIN,fabfilter,FALSE,/VERYSILENT /SUPPRESSMSGBOXES /NORESTART,,C:\Program Files\vstplgin,,fabfilterq3.vst3,vst3_x64,,,VST3未找到时请检查是否安装到自定义路径,,,,
+FakeStressPlugin_01.bat,Stress dummy 01,PLUGIN,stress_pair_01,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-01,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_02.bat,Stress dummy 02,PLUGIN,stress_pair_01,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-02,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_03.bat,Stress dummy 03,PLUGIN,stress_pair_02,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-03,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_04.bat,Stress dummy 04,PLUGIN,stress_pair_02,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-04,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_05.bat,Stress dummy 05,PLUGIN,stress_pair_03,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-05,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_06.bat,Stress dummy 06,PLUGIN,stress_pair_03,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-06,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_07.bat,Stress dummy 07,PLUGIN,stress_pair_04,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-07,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_08.bat,Stress dummy 08,PLUGIN,stress_pair_04,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-08,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_09.bat,Stress dummy 09,PLUGIN,stress_pair_05,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-09,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_10.bat,Stress dummy 10,PLUGIN,stress_pair_05,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-10,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_11.bat,Stress dummy 11,PLUGIN,stress_pair_06,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-11,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_12.bat,Stress dummy 12,PLUGIN,stress_pair_06,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-12,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_13.bat,Stress dummy 13,PLUGIN,stress_pair_07,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-13,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_14.bat,Stress dummy 14,PLUGIN,stress_pair_07,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-14,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_15.bat,Stress dummy 15,PLUGIN,stress_pair_08,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-15,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_16.bat,Stress dummy 16,PLUGIN,stress_pair_08,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-16,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_17.bat,Stress dummy 17,PLUGIN,stress_pair_09,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-17,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_18.bat,Stress dummy 18,PLUGIN,stress_pair_09,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-18,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_19.bat,Stress dummy 19,PLUGIN,stress_pair_10,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-19,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_20.bat,Stress dummy 20,PLUGIN,stress_pair_10,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-20,,,8f52d4f27c0be7447a76653721fac8bf47607f49146b4766aab12ad0023b3921
+FakeStressPlugin_21.bat,Stress dummy 21,PLUGIN,stress_pair_11,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-21,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_22.bat,Stress dummy 22,PLUGIN,stress_pair_11,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-22,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_23.bat,Stress dummy 23,PLUGIN,stress_pair_12,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-23,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_24.bat,Stress dummy 24,PLUGIN,stress_pair_12,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-24,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_25.bat,Stress dummy 25,PLUGIN,stress_pair_13,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-25,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_26.bat,Stress dummy 26,PLUGIN,stress_pair_13,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-26,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_27.bat,Stress dummy 27,PLUGIN,stress_pair_14,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-27,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_28.bat,Stress dummy 28,PLUGIN,stress_pair_14,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-28,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_29.bat,Stress dummy 29,PLUGIN,stress_pair_15,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-29,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_30.bat,Stress dummy 30,PLUGIN,stress_pair_15,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-30,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_31.bat,Stress dummy 31,PLUGIN,stress_pair_16,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-31,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_32.bat,Stress dummy 32,PLUGIN,stress_pair_16,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-32,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_33.bat,Stress dummy 33,PLUGIN,stress_pair_17,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-33,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_34.bat,Stress dummy 34,PLUGIN,stress_pair_17,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-34,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_35.bat,Stress dummy 35,PLUGIN,stress_pair_18,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-35,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_36.bat,Stress dummy 36,PLUGIN,stress_pair_18,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-36,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_37.bat,Stress dummy 37,PLUGIN,stress_pair_19,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-37,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_38.bat,Stress dummy 38,PLUGIN,stress_pair_19,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-38,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_39.bat,Stress dummy 39,PLUGIN,stress_pair_20,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-39,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_40.bat,Stress dummy 40,PLUGIN,stress_pair_20,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-40,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_41.bat,Stress dummy 41,PLUGIN,stress_pair_21,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-41,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_42.bat,Stress dummy 42,PLUGIN,stress_pair_21,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-42,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_43.bat,Stress dummy 43,PLUGIN,stress_pair_22,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-43,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_44.bat,Stress dummy 44,PLUGIN,stress_pair_22,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-44,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_45.bat,Stress dummy 45,PLUGIN,stress_pair_23,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-45,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_46.bat,Stress dummy 46,PLUGIN,stress_pair_23,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-46,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_47.bat,Stress dummy 47,PLUGIN,stress_pair_24,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-47,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_48.bat,Stress dummy 48,PLUGIN,stress_pair_24,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-48,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_49.bat,Stress dummy 49,PLUGIN,stress_pair_25,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-49,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_50.bat,Stress dummy 50,PLUGIN,stress_pair_25,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-50,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_51.bat,Stress dummy 51,PLUGIN,stress_pair_26,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-51,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_52.bat,Stress dummy 52,PLUGIN,stress_pair_26,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-52,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_53.bat,Stress dummy 53,PLUGIN,stress_pair_27,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-53,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_54.bat,Stress dummy 54,PLUGIN,stress_pair_27,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-54,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_55.bat,Stress dummy 55,PLUGIN,stress_pair_28,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-55,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_56.bat,Stress dummy 56,PLUGIN,stress_pair_28,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-56,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_57.bat,Stress dummy 57,PLUGIN,stress_pair_29,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-57,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_58.bat,Stress dummy 58,PLUGIN,stress_pair_29,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-58,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_59.bat,Stress dummy 59,PLUGIN,stress_pair_30,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-59,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+FakeStressPlugin_60.bat,Stress dummy 60,PLUGIN,stress_pair_30,FALSE,,,,,,,,,仅用于菜单/UI压力测试,stress-dummy-60,,,259141e83778fb5a9fa15b0486ce761f784ef8c9a6f3bbc0ff92d70972a74499
+Antigravity-x64.exe,Antigravity,SOFTWARE,,,/S,,,,,,,,,google-antigravity,2.0.11,Google,9c95b7c8425eb9406b488d3c5b92ca9fcb33fc5981f322b6c5e8aa4a865ce135
+ChromeSetup.exe,Google Installer (x86),SOFTWARE,,,/S,,,,,,,,,google-llc-google-installer-x86,149.0.7814.0,Google LLC,5d7ac672ab7734e7599e3111746a9bb0e4cd50154fb011dcd4033e7a10e8c0b7
+reaper773_x64-install.exe,reaper773_x64-install,SOFTWARE,,,/S,,,,,,,,,reaper773-x64-install,,,1a96f1aaf2c8fec04f92753078582ff577ad666f267965303daa12511db8752b

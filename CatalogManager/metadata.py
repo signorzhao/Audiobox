@@ -35,6 +35,9 @@ def calculate_sha256(path: Path) -> str:
 def version_from_filename(filename: str) -> str:
     match = _VERSION_PATTERN.search(Path(filename).stem)
     if not match:
+        compact = re.search(r"\breaper\s*(\d)(\d{2})(?=\D|$)", Path(filename).stem, re.I)
+        if compact:
+            return f"{compact.group(1)}.{compact.group(2)}"
         return ""
     return match.group(1).replace("_", ".").replace("-", ".")
 

@@ -24,6 +24,22 @@ def _strip_row(row: dict[str, str | None]) -> dict[str, str]:
     return out
 
 
+def _infer_version(*values: str) -> str:
+    import re
+
+    for value in values:
+        text = value.strip()
+        if not text:
+            continue
+        match = re.search(r"(?<![a-z0-9])v?(\d+(?:[._-]\d+){1,4})(?![a-z0-9])", text, re.I)
+        if match:
+            return match.group(1).replace("_", ".").replace("-", ".")
+        compact = re.search(r"\breaper\s*(\d)(\d{2})(?=\D|$)", text, re.I)
+        if compact:
+            return f"{compact.group(1)}.{compact.group(2)}"
+    return ""
+
+
 def load_packages_csv(csv_path: Path) -> dict[str, dict[str, Any]] | None:
     """读取 packages.csv，返回 filename -> 包配置字典。
 
@@ -79,6 +95,11 @@ def load_packages_csv(csv_path: Path) -> dict[str, dict[str, Any]] | None:
                 val = row.get(key, "").strip()
                 if val:
                     pkg[key] = val
+
+            if not pkg.get("version"):
+                inferred_version = _infer_version(name, filename)
+                if inferred_version:
+                    pkg["version"] = inferred_version
 
             packages[filename] = pkg
 

@@ -84,6 +84,52 @@ def _leaf_status_display(
     return text, _status_color(tree, "installed")
 
 
+def _leaf_status_display(
+    it: MenuItem, i18n: dict[str, str], tree: QTreeWidget
+) -> tuple[str, QColor | None]:
+    parts: list[str] = []
+    update_color = QColor(255, 213, 79) if (
+        QApplication.instance() is not None
+        and QApplication.instance().styleHints().colorScheme() == Qt.ColorScheme.Dark
+    ) else QColor(245, 124, 0)
+    if it.update_available:
+        if it.installed_version and it.target_version:
+            parts.append(
+                i18n.get(
+                    "gui_tag_update_available_with_versions",
+                    "可更新 {installed} -> {target}",
+                ).format(installed=it.installed_version, target=it.target_version)
+            )
+        else:
+            parts.append(i18n.get("gui_tag_update_available", "可更新"))
+    elif it.installed:
+        if it.installed_version:
+            parts.append(
+                i18n.get(
+                    "gui_tag_installed_with_version",
+                    "已安装 {version}",
+                ).format(version=it.installed_version)
+            )
+        else:
+            parts.append(i18n.get("gui_tag_installed", "已安装"))
+    elif it.target_version:
+        parts.append(
+            i18n.get("gui_tag_target_version", "目标 {version}").format(
+                version=it.target_version
+            )
+        )
+    if not it.configured:
+        parts.append(i18n.get("gui_tag_unconfigured", "未配置"))
+    if not parts:
+        return "", None
+    text = " / ".join(parts)
+    if not it.configured:
+        return text, _status_color(tree, "unconfigured")
+    if it.update_available:
+        return text, update_color
+    return text, _status_color(tree, "installed")
+
+
 def _apply_leaf_status(
     leaf: QTreeWidgetItem,
     it: MenuItem,
@@ -135,7 +181,11 @@ def _refresh_tree_installed_state(
 ) -> None:
     for path, item in by_path.items():
         if item.configured:
-            item.installed = detector.is_installed(item.pkg_config)
+            status = detector.get_status(item.pkg_config)
+            item.installed = status.installed
+            item.installed_version = status.installed_version
+            item.target_version = status.target_version
+            item.update_available = status.update_available
         leaf = _find_leaf_by_path(tree, path)
         if leaf is not None:
             _apply_leaf_status(leaf, item, i18n, tree)
@@ -236,7 +286,9 @@ def _build_tree_widget(items: list[MenuItem], i18n: dict[str, str]) -> tuple[QTr
                 _apply_leaf_status(leaf, it, i18n, tree)
                 sub_for_search = str(it.pkg_config.get("menu_subfolder", "")).strip()
                 status_bits = []
-                if it.installed:
+                if it.update_available:
+                    status_bits.append(i18n.get("gui_tag_update_available", ""))
+                elif it.installed:
                     status_bits.append(i18n.get("gui_tag_installed", ""))
                 if not it.configured:
                     status_bits.append(i18n.get("gui_tag_unconfigured", ""))
@@ -247,6 +299,8 @@ def _build_tree_widget(items: list[MenuItem], i18n: dict[str, str]) -> tuple[QTr
                         it.display_name,
                         it.category,
                         sub_for_search,
+                        it.target_version,
+                        it.installed_version,
                         *status_bits,
                     )
                     if s
@@ -378,13 +432,26 @@ class MainWindow(QMainWindow):
             i18n.get("gui_search_placeholder", "搜索文件名 / 名称 / 类型 / 厂牌")
         )
         self._search.setClearButtonEnabled(True)
-        layout.addWidget(self._search)
+        filter_row = QHBoxLayout()
+        filter_row.addWidget(self._search, stretch=1)
+        self._hide_installed = QCheckBox(
+            i18n.get("gui_hide_installed", "隐藏已安装")
+        )
+        self._hide_installed.setToolTip(
+            i18n.get(
+                "gui_hide_installed_tip",
+                "隐藏已安装且不可更新的项目；保留未安装、可更新和未配置项目。",
+            )
+        )
+        filter_row.addWidget(self._hide_installed)
+        layout.addLayout(filter_row)
 
         self._tree, self._by_path = _build_tree_widget(items, i18n)
         layout.addWidget(self._tree, stretch=1)
 
         self._filtering = False
         self._search.textChanged.connect(self._on_search_text_changed)
+        self._hide_installed.stateChanged.connect(self._on_hide_installed_changed)
         self._tree.itemChanged.connect(self._on_tree_item_changed)
 
         btn_row = QHBoxLayout()
@@ -428,7 +495,7 @@ class MainWindow(QMainWindow):
             _set_all_leaves(self._tree, Qt.CheckState.Checked)
         finally:
             self._tree.blockSignals(False)
-        if self._search.text().strip():
+        if self._search.text().strip() or self._hide_installed.isChecked():
             self._apply_search_filter()
 
     def _on_clear_clicked(self) -> None:
@@ -437,16 +504,19 @@ class MainWindow(QMainWindow):
             _set_all_leaves(self._tree, Qt.CheckState.Unchecked)
         finally:
             self._tree.blockSignals(False)
-        if self._search.text().strip():
+        if self._search.text().strip() or self._hide_installed.isChecked():
             self._apply_search_filter()
 
     def _on_search_text_changed(self, _text: str) -> None:
         self._apply_search_filter()
 
+    def _on_hide_installed_changed(self, _state: int) -> None:
+        self._apply_search_filter()
+
     def _on_tree_item_changed(self, _item: QTreeWidgetItem, _column: int) -> None:
         if self._filtering:
             return
-        if self._search.text().strip():
+        if self._search.text().strip() or self._hide_installed.isChecked():
             self._apply_search_filter()
 
     def _apply_search_filter(self) -> None:
@@ -461,13 +531,18 @@ class MainWindow(QMainWindow):
     def _filter_node(self, item: QTreeWidgetItem, tokens: list[str]) -> bool:
         path = item.data(0, Qt.ItemDataRole.UserRole)
         if isinstance(path, str):
-            if not tokens:
-                visible = True
-            else:
-                haystack = item.data(0, Qt.ItemDataRole.UserRole + 1) or ""
-                matches = all(tok in haystack for tok in tokens)
-                checked = item.checkState(0) == Qt.CheckState.Checked
-                visible = matches or checked
+            haystack = item.data(0, Qt.ItemDataRole.UserRole + 1) or ""
+            matches = not tokens or all(tok in haystack for tok in tokens)
+            checked = item.checkState(0) == Qt.CheckState.Checked
+            menu_item = self._by_path.get(path)
+            hidden_by_installed_filter = (
+                self._hide_installed.isChecked()
+                and menu_item is not None
+                and menu_item.configured
+                and menu_item.installed
+                and not menu_item.update_available
+            )
+            visible = (matches or checked) and not hidden_by_installed_filter
             item.setHidden(not visible)
             return visible
         any_visible = False

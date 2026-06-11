@@ -36,6 +36,14 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(installer_type, "nsis")
         self.assertEqual(args, "/S")
 
+    def test_extracts_compact_reaper_version_from_filename(self) -> None:
+        from CatalogManager.metadata import version_from_filename
+
+        self.assertEqual(
+            version_from_filename("reaper773_x64-install.exe"),
+            "7.73",
+        )
+
     def test_msi_command_uses_msiexec(self) -> None:
         metadata = InstallerMetadata(
             path=Path(r"C:\Incoming\plugin.msi"),

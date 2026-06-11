@@ -1,15 +1,11 @@
-"""已安装状态检测。
-
-策略：
-- Windows：支持绝对路径检测 + VST 池遍历检测 + 已安装程序注册表检测
-- macOS / 其他平台：本期不参与检测，统一返回 False（保留扩展点）
-"""
+"""Installed-state and installed-version detection."""
 
 from __future__ import annotations
 
 import os
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +41,34 @@ def _name_matches(expected: str, display_name: str) -> bool:
     return bool(long_expected & display_tokens)
 
 
+def compare_versions(left: str, right: str) -> int | None:
+    """Return 1/0/-1 when left is greater/equal/less than right."""
+
+    if not left.strip() or not right.strip():
+        return None
+
+    def parts(value: str) -> tuple[int | str, ...]:
+        tokens = re.findall(r"\d+|[a-z]+", value.lower())
+        return tuple(int(token) if token.isdigit() else token for token in tokens)
+
+    left_parts = parts(left)
+    right_parts = parts(right)
+    if not left_parts or not right_parts:
+        return None
+    try:
+        return (left_parts > right_parts) - (left_parts < right_parts)
+    except TypeError:
+        return None
+
+
+@dataclass(frozen=True)
+class InstallStatus:
+    installed: bool
+    installed_version: str = ""
+    target_version: str = ""
+    update_available: bool = False
+
+
 class InstallDetector:
     def __init__(self, global_settings: dict[str, Any]):
         self.vst_paths: dict[str, list[str]] = global_settings.get("vst_paths", {})
@@ -52,13 +76,24 @@ class InstallDetector:
         self.platform = sys.platform
 
     def is_installed(self, pkg_config: dict[str, Any]) -> bool:
+        return self.get_status(pkg_config).installed
+
+    def get_status(self, pkg_config: dict[str, Any]) -> InstallStatus:
+        target_version = str(pkg_config.get("version", "")).strip()
         if self.platform != "win32":
-            # macOS 暂不参与检测，留待后续扩展
-            return False
+            return InstallStatus(False, target_version=target_version)
+
+        detected_installed = False
+        detected_version = ""
 
         absolute = pkg_config.get("check_absolute_path")
-        if absolute and Path(_expand(absolute)).exists():
-            return True
+        if absolute:
+            absolute_path = Path(_expand(absolute))
+            if absolute_path.exists():
+                detected_installed = True
+                detected_version = self._file_version(absolute_path)
+                if detected_version or not target_version:
+                    return self._status_from_version(target_version, detected_version)
 
         vst_file = pkg_config.get("check_vst_file")
         vst_format = pkg_config.get("vst_format")
@@ -66,26 +101,86 @@ class InstallDetector:
             for base in self.vst_paths.get(vst_format, []):
                 candidate = Path(_expand(base)) / vst_file
                 if candidate.exists():
-                    return True
+                    detected_installed = True
+                    detected_version = self._file_version(candidate)
+                    if detected_version or not target_version:
+                        return self._status_from_version(target_version, detected_version)
 
-        if self.registry_detection and self._is_registered_app(pkg_config):
-            return True
+        if self.registry_detection:
+            registered_version = self._registered_app_version(pkg_config)
+            if registered_version is not None:
+                return self._status_from_version(target_version, registered_version)
 
-        return False
+        if detected_installed:
+            return self._status_from_version(target_version, detected_version)
+
+        return InstallStatus(False, target_version=target_version)
+
+    def _status_from_version(
+        self,
+        target_version: str,
+        installed_version: str = "",
+    ) -> InstallStatus:
+        comparison = compare_versions(target_version, installed_version)
+        return InstallStatus(
+            installed=True,
+            installed_version=installed_version,
+            target_version=target_version,
+            update_available=comparison is not None and comparison > 0,
+        )
+
+    def _file_version(self, path: Path) -> str:
+        if self.platform != "win32" or not path.is_file():
+            return ""
+        try:
+            import ctypes
+            from ctypes import wintypes
+        except ImportError:
+            return ""
+
+        try:
+            version = ctypes.windll.version
+            size = version.GetFileVersionInfoSizeW(str(path), None)
+            if not size:
+                return ""
+            buffer = ctypes.create_string_buffer(size)
+            if not version.GetFileVersionInfoW(str(path), 0, size, buffer):
+                return ""
+            value_ptr = ctypes.c_void_p()
+            value_len = wintypes.UINT()
+            for key in ("ProductVersion", "FileVersion"):
+                for language in ("040904b0", "040904e4", "000004b0"):
+                    query = rf"\StringFileInfo\{language}\{key}"
+                    if version.VerQueryValueW(
+                        buffer,
+                        query,
+                        ctypes.byref(value_ptr),
+                        ctypes.byref(value_len),
+                    ):
+                        value = ctypes.wstring_at(value_ptr, value_len.value)
+                        value = value.rstrip("\x00").strip()
+                        if value:
+                            return value
+        except Exception:
+            return ""
+        return ""
 
     def _is_registered_app(self, pkg_config: dict[str, Any]) -> bool:
+        return self._registered_app_version(pkg_config) is not None
+
+    def _registered_app_version(self, pkg_config: dict[str, Any]) -> str | None:
         expected = str(
             pkg_config.get("check_registry_name")
             or pkg_config.get("name")
             or ""
         ).strip()
         if not expected:
-            return False
+            return None
 
         try:
             import winreg
         except ImportError:
-            return False
+            return None
 
         roots = [
             (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
@@ -101,11 +196,18 @@ class InstallDetector:
                             child_name = winreg.EnumKey(key, i)
                             with winreg.OpenKey(key, child_name) as child:
                                 display_name, _ = winreg.QueryValueEx(child, "DisplayName")
+                                try:
+                                    display_version, _ = winreg.QueryValueEx(
+                                        child,
+                                        "DisplayVersion",
+                                    )
+                                except OSError:
+                                    display_version = ""
                         except OSError:
                             continue
                         if _name_matches(expected, str(display_name)):
-                            return True
+                            return str(display_version).strip()
             except OSError:
                 continue
 
-        return False
+        return None

@@ -23,12 +23,18 @@ class MenuItem:
         pkg_config: dict[str, Any],
         configured: bool,
         installed: bool,
+        installed_version: str = "",
+        target_version: str = "",
+        update_available: bool = False,
     ):
         self.filename = filename
         self.installer_path = installer_path
         self.pkg_config = pkg_config
         self.configured = configured
         self.installed = installed
+        self.installed_version = installed_version
+        self.target_version = target_version
+        self.update_available = update_available
 
     @property
     def category(self) -> str:
@@ -84,14 +90,17 @@ def scan_installers(
                 if sub:
                     pkg_config["menu_subfolder"] = sub
 
-        installed = detector.is_installed(pkg_config) if configured else False
+        status = detector.get_status(pkg_config) if configured else None
         items.append(
             MenuItem(
                 filename=path.name,
                 installer_path=path,
                 pkg_config=pkg_config,
                 configured=configured,
-                installed=installed,
+                installed=status.installed if status else False,
+                installed_version=status.installed_version if status else "",
+                target_version=status.target_version if status else str(pkg_config.get("version", "")).strip(),
+                update_available=status.update_available if status else False,
             )
         )
 
@@ -109,14 +118,17 @@ def scan_installers(
             _, auto_sub = _relative_parts(path, installers_dir)
             if auto_sub:
                 pkg_config["menu_subfolder"] = auto_sub
-        installed = detector.is_installed(pkg_config)
+        status = detector.get_status(pkg_config)
         items.append(
             MenuItem(
                 filename=filename,
                 installer_path=path,
                 pkg_config=pkg_config,
                 configured=True,
-                installed=installed,
+                installed=status.installed,
+                installed_version=status.installed_version,
+                target_version=status.target_version,
+                update_available=status.update_available,
             )
         )
 
@@ -194,7 +206,9 @@ def build_menu(items: list[MenuItem], i18n: dict[str, str]) -> list[MenuItem]:
             n = len(group_items)
             for idx, it in enumerate(group_items):
                 tags: list[str] = []
-                if it.installed:
+                if it.update_available:
+                    tags.append(i18n.get("tag_update_available", "[Update available]"))
+                elif it.installed:
                     tags.append(i18n["tag_installed"])
                 if not it.configured:
                     tags.append(i18n["tag_unconfigured"])
