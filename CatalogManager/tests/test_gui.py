@@ -7,7 +7,7 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QWizard
+from PySide6.QtWidgets import QApplication, QLabel, QWizard
 
 from CatalogManager.catalog import Catalog
 from CatalogManager.gui import NewPackageDialog
@@ -62,6 +62,39 @@ class GuiTests(unittest.TestCase):
         self.assertFalse(
             wizard.button(QWizard.WizardButton.NextButton).isEnabled()
         )
+        wizard.close()
+
+    def test_prefilled_name_uses_cleaned_filename_when_product_name_missing(
+        self,
+    ) -> None:
+        metadata = InstallerMetadata(
+            path=Path("ValhallaSupermassiveWin_V1_3_0.exe"),
+            filename="ValhallaSupermassiveWin_V1_3_0.exe",
+        )
+        wizard = NewPackageDialog(ScanResult(metadata, "new"), self.catalog)
+        wizard.show()
+        self.app.processEvents()
+
+        self.assertEqual(wizard.name_edit.text(), "ValhallaSupermassive")
+        self.assertTrue(
+            any(
+                label.text() == metadata.filename
+                for label in wizard.findChildren(QLabel)
+            )
+        )
+        wizard.close()
+
+    def test_prefilled_name_prefers_product_name(self) -> None:
+        metadata = InstallerMetadata(
+            path=Path("ValhallaDelayWin_V3_0_5.exe"),
+            filename="ValhallaDelayWin_V3_0_5.exe",
+            product_name="ValhallaDelay",
+        )
+        wizard = NewPackageDialog(ScanResult(metadata, "new"), self.catalog)
+        wizard.show()
+        self.app.processEvents()
+
+        self.assertEqual(wizard.name_edit.text(), "ValhallaDelay")
         wizard.close()
 
 

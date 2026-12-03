@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .catalog import Catalog, slugify
+from .metadata import display_name_from_filename
 from .models import NewPackageConfig, ScanResult
 
 
@@ -92,6 +93,10 @@ def apply_changes(
                     backup_installer = backup_dir / "Installers" / relative_old
                     backup_installer.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(old_installer, backup_installer)
+                if entry.name == Path(entry.filename).stem:
+                    entry.values["name"] = display_name_from_filename(
+                        result.incoming.filename
+                    )
                 entry.values["filename"] = result.incoming.filename
                 entry.values["version"] = result.incoming.version or entry.version
                 entry.values["vendor"] = result.incoming.vendor or entry.vendor
