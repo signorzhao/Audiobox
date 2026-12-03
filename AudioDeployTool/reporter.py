@@ -36,8 +36,7 @@ def render_report(
 
     console.print(table)
 
-    has_failure = any(not r.success for r in results)
-    if has_failure and log_path:
+    if log_path:
         console.print(f"[yellow]{i18n['msg_log_written'].format(path=log_path)}[/yellow]")
 
     console.print(f"\n[bold green]✨ {i18n['msg_done']}[/bold green]\n")

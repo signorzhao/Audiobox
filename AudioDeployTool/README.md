@@ -56,8 +56,8 @@ Turn the tedious "install one by one" routine into "tick and go".
 - **双击没反应 / 启动失败？**
   请改用**右键「以管理员身份运行」**，再在 UAC 弹窗里点「是」。直接双击在部分电脑上会被静默拒绝。
 
-- **某个软件装失败了，去哪看日志？**
-  程序所在目录下有一个 `logs/` 文件夹，里面是最近一次运行的错误日志，可以直接发给维护这台机器的同事。
+- **安装日志在哪里？**
+  程序所在目录下有一个 `logs/` 文件夹，每次安装（成功或失败）都会写入一份日志，记录执行的命令和返回码。安装结束后的汇总报告里也会给出日志路径，可以直接发给维护这台机器的同事。
 
 - **怎么切换中英文界面？**
   跟随系统语言自动切换，无需手动设置。
@@ -146,8 +146,8 @@ A plain double-click may do nothing or fail to start (especially on domain-joine
 - **Double-click does nothing / fails to launch?**
   Use **Right-click → "Run as administrator"** instead, then click **Yes** in the UAC dialog. Plain double-click is silently rejected on some machines.
 
-- **Where can I find the error logs?**
-  Inside the `logs/` folder next to the program. It holds the most recent run — feel free to send it to whoever maintains the machine.
+- **Where can I find the install logs?**
+  Inside the `logs/` folder next to the program. Each run writes a log of the commands and return codes, including successful installs. The summary also shows the log path — feel free to send it to whoever maintains the machine.
 
 - **How do I switch between Chinese and English?**
   It follows your system locale automatically; no manual setup needed.

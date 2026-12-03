@@ -137,10 +137,11 @@ class Executor:
             )
 
         if requires_installer_file(item.pkg_config) and not item.installer_path.exists():
-            self.logger.log_failure(
+            self.logger.log_install(
                 app_name=item.display_name,
                 cmd=cmd,
                 return_code=None,
+                success=False,
                 exception=f"installer not found: {item.installer_path}",
             )
             return InstallResult(
@@ -160,10 +161,11 @@ class Executor:
                 text=True,
             )
         except Exception as exc:  # noqa: BLE001 - 顶层兜底
-            self.logger.log_failure(
+            self.logger.log_install(
                 app_name=item.display_name,
                 cmd=cmd,
                 return_code=None,
+                success=False,
                 exception=repr(exc),
             )
             return InstallResult(
@@ -176,6 +178,15 @@ class Executor:
         success = proc.returncode in _parse_success_codes(item.pkg_config)
         if not success:
             if self.detector is not None and self.detector.is_installed(item.pkg_config):
+                self.logger.log_install(
+                    app_name=item.display_name,
+                    cmd=cmd,
+                    return_code=proc.returncode,
+                    success=True,
+                    stdout=proc.stdout or "",
+                    stderr=proc.stderr or "",
+                    note="Installer returned a non-zero code, but post-install detection passed.",
+                )
                 return InstallResult(
                     name=item.display_name,
                     success=True,
@@ -186,10 +197,11 @@ class Executor:
                     ).format(code=proc.returncode),
                 )
 
-            self.logger.log_failure(
+            self.logger.log_install(
                 app_name=item.display_name,
                 cmd=cmd,
                 return_code=proc.returncode,
+                success=False,
                 stdout=proc.stdout or "",
                 stderr=proc.stderr or "",
             )
@@ -200,16 +212,26 @@ class Executor:
                 help_text=help_text,
             )
 
+        self.logger.log_install(
+            app_name=item.display_name,
+            cmd=cmd,
+            return_code=proc.returncode,
+            success=True,
+            stdout=proc.stdout or "",
+            stderr=proc.stderr or "",
+        )
+
         # 成功后执行 post_install_cmd 钩子
         post_cmd = item.pkg_config.get("post_install_cmd")
         if post_cmd:
             try:
                 subprocess.run(post_cmd, shell=True, capture_output=True, text=True)
             except Exception as exc:  # noqa: BLE001 - hook 失败不影响主流程
-                self.logger.log_failure(
+                self.logger.log_install(
                     app_name=f"{item.display_name} (post_install)",
                     cmd=post_cmd,
                     return_code=None,
+                    success=False,
                     exception=repr(exc),
                 )
 
