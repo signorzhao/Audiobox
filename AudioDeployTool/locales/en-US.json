@@ -23,7 +23,7 @@
   "col_status": "Status",
   "col_help": "Notes / Help",
   "msg_done": "All selected tasks have been processed. Please save your work and restart to apply drivers.",
-  "msg_log_written": "Error log written to: {path}",
+  "msg_log_written": "Install log written to: {path}",
   "dry_run_result": "Dry run: installers and post-install commands were not executed.",
   "install_verified_after_nonzero": "Installer returned {code}, but post-install detection passed, so this is treated as success.",
   "error_config_missing": "Config file not found: {path}",

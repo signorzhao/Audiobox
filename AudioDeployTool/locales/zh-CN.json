@@ -23,7 +23,7 @@
   "col_status": "状态",
   "col_help": "后续建议/帮助内容",
   "msg_done": "所有选定的任务已处理完毕！请在保存工作后手动重启电脑以确保驱动生效。",
-  "msg_log_written": "错误日志已写入: {path}",
+  "msg_log_written": "安装日志已写入: {path}",
   "dry_run_result": "模拟安装：未执行安装包和后置命令。",
   "install_verified_after_nonzero": "安装器返回码 {code}，但安装后检测已通过，按完成处理。",
   "error_config_missing": "未找到配置文件: {path}",

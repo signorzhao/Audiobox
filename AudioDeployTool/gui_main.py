@@ -153,7 +153,11 @@ def _detect_default_lang() -> str:
     return DEFAULT_LANG
 
 
-def _format_report_plain(results: list[InstallResult], i18n: dict[str, str]) -> str:
+def _format_report_plain(
+    results: list[InstallResult],
+    i18n: dict[str, str],
+    log_path: str | None = None,
+) -> str:
     lines = [i18n["report_title"], "=" * 40]
     for res in results:
         st = i18n["status_success"] if res.success else i18n["status_failed"]
@@ -162,6 +166,9 @@ def _format_report_plain(results: list[InstallResult], i18n: dict[str, str]) -> 
             lines.append(f"  {res.help_text}")
     lines.append("")
     lines.append(i18n["msg_done"])
+    if log_path:
+        lines.append("")
+        lines.append(i18n["msg_log_written"].format(path=log_path))
     return "\n".join(lines)
 
 
@@ -534,9 +541,7 @@ class MainWindow(QMainWindow):
             _refresh_tree_installed_state(
                 self._tree, self._by_path, self._detector, self._i18n
             )
-        text = _format_report_plain(results, self._i18n)
-        if log_path and any(not r.success for r in results):
-            text += "\n\n" + self._i18n["msg_log_written"].format(path=log_path)
+        text = _format_report_plain(results, self._i18n, log_path=log_path)
 
         dlg = QDialog(self)
         dlg.setWindowTitle(self._i18n.get("gui_report_title", self._i18n["report_title"]))
