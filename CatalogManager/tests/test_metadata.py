@@ -4,7 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from CatalogManager.metadata import detect_installer_type
+from CatalogManager.metadata import (
+    detect_installer_type,
+    display_name_from_filename,
+    preferred_display_name,
+)
 from CatalogManager.models import InstallerMetadata, ValidationResult
 from CatalogManager.validator import (
     _determine_verdict,
@@ -109,6 +113,62 @@ class MetadataTests(unittest.TestCase):
         self.assertIn('"passed"', content)
         self.assertIn("Example.vst3", content)
 
+class DisplayNameTests(unittest.TestCase):
+    def test_strips_version_and_platform_tokens_from_stem(self) -> None:
+        self.assertEqual(
+            display_name_from_filename("ValhallaSupermassiveWin_V1_3_0.exe"),
+            "ValhallaSupermassive",
+        )
+        self.assertEqual(
+            display_name_from_filename("ValhallaSupermassiveWin_V6_0_1.exe"),
+            "ValhallaSupermassive",
+        )
+        self.assertEqual(
+            display_name_from_filename("ValhallaPlateWin_1_6_3b3.exe"),
+            "ValhallaPlate",
+        )
+        self.assertEqual(
+            display_name_from_filename("vlc-3.0.23-win64.exe"),
+            "vlc",
+        )
+        self.assertEqual(
+            display_name_from_filename("OBS-Studio-32.1.2-Windows-x64-Installer.exe"),
+            "OBS-Studio",
+        )
+        self.assertEqual(
+            display_name_from_filename("soothe2_v133_Win.exe"),
+            "soothe2",
+        )
+        self.assertEqual(
+            display_name_from_filename("Infected Mushroom - Manipulator Setup (v1.4.9).exe"),
+            "Infected Mushroom - Manipulator",
+        )
+        self.assertEqual(
+            display_name_from_filename("GLM_5_2_0_Setup_May12.2025.exe"),
+            "GLM",
+        )
+
+    def test_keeps_already_clean_names(self) -> None:
+        self.assertEqual(display_name_from_filename("ValhallaDelay.exe"), "ValhallaDelay")
+        self.assertEqual(display_name_from_filename("soothe2.exe"), "soothe2")
+        self.assertEqual(display_name_from_filename("DeepL.exe"), "DeepL")
+
+    def test_prefers_product_name_over_filename(self) -> None:
+        self.assertEqual(
+            preferred_display_name(
+                "ValhallaDelay",
+                "ValhallaDelayWin_V3_0_5.exe",
+            ),
+            "ValhallaDelay",
+        )
+        self.assertEqual(
+            preferred_display_name("", "ValhallaDelayWin_V3_0_5.exe"),
+            "ValhallaDelay",
+        )
+        self.assertEqual(
+            preferred_display_name("   ", "ValhallaSupermassiveWin_V1_3_0.exe"),
+            "ValhallaSupermassive",
+        )
 
 if __name__ == "__main__":
     unittest.main()

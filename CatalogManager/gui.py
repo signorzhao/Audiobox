@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from .catalog import Catalog
+from .metadata import preferred_display_name
 from .models import NewPackageConfig, ScanResult
 from .publisher import apply_changes, save_enriched_catalog
 from .validator import save_validation_report, validate_install
@@ -87,7 +88,9 @@ class NewPackageDialog(QWizard):
         self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
 
         metadata = result.incoming
-        self.name_edit = QLineEdit(metadata.product_name or Path(metadata.filename).stem)
+        self.name_edit = QLineEdit(
+            preferred_display_name(metadata.product_name, metadata.filename)
+        )
         self.vendor_edit = QLineEdit(metadata.vendor)
         self.version_edit = QLineEdit(metadata.version)
         self.category_combo = QComboBox()
@@ -400,7 +403,9 @@ class CatalogManagerWindow(QMainWindow):
             counts[result.status] = counts.get(result.status, 0) + 1
             entry = result.matched_entry
             values = [
-                result.incoming.product_name or Path(result.incoming.filename).stem,
+                preferred_display_name(
+                    result.incoming.product_name, result.incoming.filename
+                ),
                 STATUS_TEXT[result.status],
                 result.incoming.filename,
                 result.incoming.version or "未知",

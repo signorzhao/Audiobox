@@ -42,6 +42,75 @@ def version_from_filename(filename: str) -> str:
     return match.group(1).replace("_", ".").replace("-", ".")
 
 
+# Slightly broader than _VERSION_PATTERN so display names can drop patch
+# suffixes such as b3, v2, or a, plus compact tokens like v144.
+_DISPLAY_VERSION_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])(?:v?\d+(?:[._-]\d+){1,4}(?:[a-z]\d*)?|v\d{2,4})(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
+_DATE_TOKEN_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+    r"\s*\d{1,2}[._-]\d{2,4}(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
+_FILENAME_NOISE_SUFFIXES = (
+    "Installer",
+    "Install",
+    "Setup",
+    "Win64",
+    "Win32",
+    "Windows",
+    "Win",
+    "x64",
+    "x86",
+    "64bit",
+    "32bit",
+)
+_SEPARATOR_RE = re.compile(r"[\s._-]+")
+
+
+def _squeeze_separators(match: re.Match[str]) -> str:
+    token = match.group(0)
+    if "-" in token and " " in token:
+        return " - "
+    if " " in token:
+        return " "
+    if "-" in token:
+        return "-"
+    if "_" in token:
+        return "_"
+    return token[0]
+
+
+def display_name_from_filename(filename: str) -> str:
+    stem = Path(filename).stem
+    cleaned = _DISPLAY_VERSION_PATTERN.sub(" ", stem)
+    cleaned = _DATE_TOKEN_PATTERN.sub(" ", cleaned)
+    cleaned = re.sub(r"[\(\[]\s*[\)\]]", " ", cleaned)
+    while True:
+        trimmed = cleaned.strip(" \t._-")
+        lowered = trimmed.lower()
+        stripped = False
+        for suffix in _FILENAME_NOISE_SUFFIXES:
+            if lowered.endswith(suffix.lower()):
+                trimmed = trimmed[: -len(suffix)]
+                cleaned = trimmed
+                stripped = True
+                break
+        if not stripped:
+            cleaned = trimmed
+            break
+    cleaned = _SEPARATOR_RE.sub(_squeeze_separators, cleaned).strip(" \t._-")
+    return cleaned or stem
+
+
+def preferred_display_name(product_name: str, filename: str) -> str:
+    name = (product_name or "").strip()
+    if name:
+        return name
+    return display_name_from_filename(filename)
+
+
 def detect_installer_type(path: Path) -> tuple[str, str, str]:
     suffix = path.suffix.lower()
     if suffix == ".msi":

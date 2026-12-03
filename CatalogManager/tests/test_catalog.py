@@ -193,6 +193,7 @@ class CatalogTests(unittest.TestCase):
         reloaded = Catalog.load(self.root)
         self.assertEqual(reloaded.entries[0].filename, new_installer.name)
         self.assertEqual(reloaded.entries[0].version, "7.80")
+        self.assertEqual(reloaded.entries[0].name, "REAPER")
         self.assertEqual(reloaded.entries[0].values["win32_args"], "/S")
 
     def test_manual_update_can_publish_when_old_installer_is_missing(self) -> None:
@@ -226,6 +227,66 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(reloaded.entries[0].filename, new_installer.name)
         self.assertEqual(reloaded.entries[0].version, "7.73")
         self.assertEqual(reloaded.entries[0].values["win32_args"], "/S")
+
+    def test_apply_update_renames_only_when_name_matches_old_filename_stem(
+        self,
+    ) -> None:
+        catalog = Catalog.load(self.root)
+        entry = catalog.entries[0]
+        entry.values["name"] = Path(entry.filename).stem
+        entry.values["id"] = "valhalla-supermassive-v1-3-0"
+        incoming_dir = self.root / "Incoming"
+        incoming_dir.mkdir()
+        new_installer = incoming_dir / "ValhallaSupermassiveWin_V6_0_1.exe"
+        new_installer.write_bytes(b"new installer")
+        result = ScanResult(
+            incoming=InstallerMetadata(
+                path=new_installer,
+                filename=new_installer.name,
+                version="6.0.1",
+                sha256="new",
+            ),
+            status="update",
+            matched_entry=entry,
+            confidence=1.0,
+            reasons=["manually associated by user"],
+        )
+
+        apply_changes(catalog, [result], [])
+
+        reloaded = Catalog.load(self.root)
+        self.assertEqual(reloaded.entries[0].name, "ValhallaSupermassive")
+        self.assertEqual(reloaded.entries[0].filename, new_installer.name)
+        self.assertEqual(reloaded.entries[0].package_id, "valhalla-supermassive-v1-3-0")
+
+    def test_apply_update_keeps_custom_name_even_if_filename_is_versioned(
+        self,
+    ) -> None:
+        catalog = Catalog.load(self.root)
+        entry = catalog.entries[0]
+        entry.values["name"] = "ValhallaDelay"
+        incoming_dir = self.root / "Incoming"
+        incoming_dir.mkdir()
+        new_installer = incoming_dir / "ValhallaDelayWin_V3_0_5.exe"
+        new_installer.write_bytes(b"new installer")
+        result = ScanResult(
+            incoming=InstallerMetadata(
+                path=new_installer,
+                filename=new_installer.name,
+                version="3.0.5",
+                sha256="new",
+            ),
+            status="update",
+            matched_entry=entry,
+            confidence=1.0,
+            reasons=["manually associated by user"],
+        )
+
+        apply_changes(catalog, [result], [])
+
+        reloaded = Catalog.load(self.root)
+        self.assertEqual(reloaded.entries[0].name, "ValhallaDelay")
+        self.assertEqual(reloaded.entries[0].filename, new_installer.name)
 
 
 if __name__ == "__main__":
