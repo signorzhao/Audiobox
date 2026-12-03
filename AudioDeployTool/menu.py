@@ -44,6 +44,19 @@ class MenuItem:
     def display_name(self) -> str:
         return self.pkg_config.get("name", self.filename)
 
+    @property
+    def catalog_version(self) -> str:
+        """Version from the packages.csv (or YAML) version field only.
+
+        When the package came from packages.csv, ``catalog_version`` is the
+        raw table cell and stays empty if that cell is blank — even if
+        ``version`` was later inferred from the name or filename for
+        detection/comparison.
+        """
+        if "catalog_version" in self.pkg_config:
+            return str(self.pkg_config.get("catalog_version") or "").strip()
+        return str(self.pkg_config.get("version") or "").strip()
+
 
 def _relative_parts(path: Path, installers_dir: Path) -> tuple[str, str | None]:
     """相对 Installers 根：返回 (一级目录名, 二级子文件夹名或 None)。"""

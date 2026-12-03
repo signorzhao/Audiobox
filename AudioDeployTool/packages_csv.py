@@ -67,6 +67,8 @@ def load_packages_csv(csv_path: Path) -> dict[str, dict[str, Any]] | None:
             pkg: dict[str, Any] = {
                 "name": name,
                 "category": category,
+                # Raw packages.csv version cell only; never inferred from name/filename.
+                "catalog_version": row.get("version", "").strip(),
             }
 
             sub = row.get("menu_subfolder", "").strip()
